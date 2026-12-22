@@ -13,17 +13,17 @@
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const mount=document.querySelector('#world'),ascii=document.querySelector('#ascii'),ctx=ascii.getContext('2d');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x050914);scene.fog=new THREE.FogExp2(0x080f1c,.0038);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x050914);scene.fog=new THREE.FogExp2(0x101a2a,.0027);
 const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,1000);camera.position.set(0,1.72,10);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;mount.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0x9eb9df,0x11180f,1.05));const moonLight=new THREE.DirectionalLight(0xb9cce8,1.55);moonLight.position.set(-45,75,30);scene.add(moonLight);
+scene.add(new THREE.HemisphereLight(0xb6cbea,0x243323,1.45));const moonLight=new THREE.DirectionalLight(0xd0dcf0,2.05);moonLight.position.set(-45,75,30);scene.add(moonLight);
 const moon=new THREE.Mesh(new THREE.SphereGeometry(4.2,32,24),new THREE.MeshBasicMaterial({color:0xdde9f7}));moon.position.set(-82,78,-245);scene.add(moon);
-const heightAt=(x,z)=>Math.sin(x*.025)*.42+Math.cos(z*.021)*.35+Math.sin((x+z)*.014)*.28+Math.cos((x-z)*.009)*.18;
-const groundGeo=new THREE.PlaneGeometry(700,700,180,180);groundGeo.rotateX(-Math.PI/2);const gp=groundGeo.attributes.position;for(let i=0;i<gp.count;i++){const x=gp.getX(i),z=gp.getZ(i);gp.setY(i,heightAt(x,z));}groundGeo.computeVertexNormals();scene.add(new THREE.Mesh(groundGeo,new THREE.MeshStandardMaterial({color:0x18251d,roughness:1})));
-function ridge(z,baseY,peakY,color,seed){const v=[],idx=[],n=150;for(let i=0;i<=n;i++){const x=(i/n-.5)*720,w=Math.sin(i*.115+seed)*.5+Math.sin(i*.037+seed*2)*.34+Math.sin(i*.29+seed)*.16,peak=baseY+Math.max(2,w+.18)*peakY;v.push(x,baseY,z,x,peak,z)}for(let i=0;i<n;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(idx);g.computeVertexNormals();scene.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({color,roughness:1,flatShading:true,side:THREE.DoubleSide})))}
+const heightAt=(x,z)=>Math.sin(x*.021)*.72+Math.cos(z*.018)*.58+Math.sin((x+z)*.012)*.42+Math.cos((x-z)*.008)*.26;
+const groundGeo=new THREE.PlaneGeometry(700,700,180,180);groundGeo.rotateX(-Math.PI/2);const gp=groundGeo.attributes.position;for(let i=0;i<gp.count;i++){const x=gp.getX(i),z=gp.getZ(i);gp.setY(i,heightAt(x,z));}groundGeo.computeVertexNormals();scene.add(new THREE.Mesh(groundGeo,new THREE.MeshStandardMaterial({color:0x293d30,roughness:1})));
+function ridge(z,baseY,peakY,color,seed){const v=[],idx=[],n=150;for(let i=0;i<=n;i++){const x=(i/n-.5)*720,w=Math.sin(i*.115+seed)*.5+Math.sin(i*.037+seed*2)*.34+Math.sin(i*.29+seed)*.16,shape=THREE.MathUtils.clamp(.22+(w+1)*.39,.12,1),peak=baseY+shape*peakY;v.push(x,baseY,z,x,peak,z)}for(let i=0;i<n;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(idx);g.computeVertexNormals();scene.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({color,roughness:1,flatShading:true,side:THREE.DoubleSide})))}
 ridge(-290,-12,104,0x121d31,1.3);ridge(-245,-8,76,0x19263a,4.7);ridge(-195,-5,47,0x24313b,8.2);
 const starCount=2300,starPositions=new Float32Array(starCount*3);for(let i=0;i<starCount;i++){const a=Math.random()*Math.PI*2,r=160+Math.random()*400;starPositions[i*3]=Math.cos(a)*r;starPositions[i*3+1]=35+Math.random()*185;starPositions[i*3+2]=-60-Math.random()*470}const starGeo=new THREE.BufferGeometry();starGeo.setAttribute('position',new THREE.BufferAttribute(starPositions,3));scene.add(new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xc8d8ef,size:.8,transparent:true,opacity:.85})));
-const bladeGeo=new THREE.ConeGeometry(.038,1,3);bladeGeo.translate(0,.5,0);const bladeMat=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:1});const bladeCount=28000,grass=new THREE.InstancedMesh(bladeGeo,bladeMat,bladeCount),dummy=new THREE.Object3D(),color=new THREE.Color();for(let i=0;i<bladeCount;i++){const x=(Math.random()-.5)*300,z=(Math.random()-.5)*300,h=.22+Math.pow(Math.random(),1.55)*1.22;dummy.position.set(x,heightAt(x,z)-.03,z);dummy.scale.set(.55+Math.random()*.65,h,.55+Math.random()*.65);dummy.rotation.set((Math.random()-.5)*.14,Math.random()*Math.PI,(Math.random()-.5)*.14);dummy.updateMatrix();grass.setMatrixAt(i,dummy.matrix);color.setHSL(.25+Math.random()*.06,.18+Math.random()*.25,.16+Math.random()*.13);grass.setColorAt(i,color)}scene.add(grass);
+const bladeGeo=new THREE.BufferGeometry();bladeGeo.setAttribute('position',new THREE.Float32BufferAttribute([-.075,0,0,.075,0,0,-.052,.34,0,.052,.34,0,-.026,.72,0,.026,.72,0,0,1,0],3));bladeGeo.setIndex([0,1,2,1,3,2,2,3,4,3,5,4,4,5,6]);bladeGeo.computeVertexNormals();const bladeMat=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:1,side:THREE.DoubleSide});const bladeCount=36000,grass=new THREE.InstancedMesh(bladeGeo,bladeMat,bladeCount),dummy=new THREE.Object3D(),color=new THREE.Color();for(let i=0;i<bladeCount;i++){const x=(Math.random()-.5)*300,z=(Math.random()-.5)*300,h=.28+Math.pow(Math.random(),1.45)*.92;dummy.position.set(x,heightAt(x,z)-.025,z);dummy.scale.set(.8+Math.random()*.55,h,.8+Math.random()*.55);dummy.rotation.set((Math.random()-.5)*.1,Math.random()*Math.PI,(Math.random()-.5)*.1);dummy.updateMatrix();grass.setMatrixAt(i,dummy.matrix);color.setHSL(.255+Math.random()*.055,.28+Math.random()*.28,.24+Math.random()*.17);grass.setColorAt(i,color)}scene.add(grass);
 const moteCount=800,motePositions=new Float32Array(moteCount*3);for(let i=0;i<moteCount;i++){motePositions[i*3]=(Math.random()-.5)*170;motePositions[i*3+1]=.3+Math.random()*17;motePositions[i*3+2]=(Math.random()-.5)*170}const moteGeo=new THREE.BufferGeometry();moteGeo.setAttribute('position',new THREE.BufferAttribute(motePositions,3));scene.add(new THREE.Points(moteGeo,new THREE.PointsMaterial({color:0xc8d8d5,size:.12,transparent:true,opacity:.7})));
 let yaw=0,pitch=-.035,locked=false;const keys={};document.addEventListener('keydown',e=>keys[e.code]=true);document.addEventListener('keyup',e=>keys[e.code]=false);renderer.domElement.addEventListener('click',()=>{if(!matchMedia('(pointer:coarse)').matches)renderer.domElement.requestPointerLock?.()});document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===renderer.domElement);document.addEventListener('mousemove',e=>{if(locked)turn(e.movementX,e.movementY)});function turn(dx,dy){yaw-=dx*.0022;pitch=THREE.MathUtils.clamp(pitch-dy*.0022,-1.2,1.2)}
 let joy={x:0,y:0},lookState=null;const stick=document.querySelector('#stick'),nub=document.querySelector('#nub'),lookArea=document.querySelector('#look');function setJoy(e){const r=stick.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,d=Math.min(42,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);joy={x:Math.cos(a)*d/42,y:Math.sin(a)*d/42};nub.style.transform=`translate(${joy.x*37}px,${joy.y*37}px)`}stick.addEventListener('pointerdown',e=>{stick.setPointerCapture(e.pointerId);setJoy(e)});stick.addEventListener('pointermove',e=>{if(e.buttons)setJoy(e)});function clearJoy(){joy={x:0,y:0};nub.style.transform=''}stick.addEventListener('pointerup',clearJoy);stick.addEventListener('pointercancel',clearJoy);lookArea.addEventListener('pointerdown',e=>{lookState={id:e.pointerId,x:e.clientX,y:e.clientY};lookArea.setPointerCapture(e.pointerId)});lookArea.addEventListener('pointermove',e=>{if(!lookState||lookState.id!==e.pointerId)return;turn(e.clientX-lookState.x,e.clientY-lookState.y);lookState.x=e.clientX;lookState.y=e.clientY});lookArea.addEventListener('pointerup',()=>lookState=null);lookArea.addEventListener('pointercancel',()=>lookState=null);
@@ -36,22 +36,24 @@ function drawPointillism(){
  if(sample.width!==sw||sample.height!==sh){sample.width=sw;sample.height=sh}
  sctx.drawImage(renderer.domElement,0,0,sw,sh);
  const pixels=sctx.getImageData(0,0,sw,sh).data;
- ctx.clearRect(0,0,w,h);
- const cell=Math.max(4.7,Math.min(5.6,w/125));
- for(let row=0,y=0;y<h;y+=cell,row++){
+ // Opaque base prevents the original 3D raster from showing through between dots.
+ ctx.globalCompositeOperation='source-over';
+ ctx.fillStyle='#07101a';ctx.fillRect(0,0,w,h);
+ const cell=Math.max(3.05,Math.min(3.65,w/155));
+ for(let row=0,y=0;y<h+cell;y+=cell,row++){
   const stagger=(row%2)*cell*.5;
-  for(let col=0,x=0;x<w;x+=cell,col++){
+  for(let col=0,x=0;x<w+cell;x+=cell,col++){
    const seed=Math.sin(col*127.1+row*311.7)*43758.5453;
    const seed2=Math.sin(col*269.5+row*183.3)*24634.6345;
-   const jitterX=((seed-Math.floor(seed))-.5)*cell*.62;
-   const jitterY=((seed2-Math.floor(seed2))-.5)*cell*.62;
+   const rand=seed-Math.floor(seed),rand2=seed2-Math.floor(seed2);
+   const jitterX=(rand-.5)*cell*.28,jitterY=(rand2-.5)*cell*.28;
    const cx=x+stagger+cell*.5+jitterX,cy=y+cell*.5+jitterY;
    const sx=Math.max(0,Math.min(sw-1,Math.floor(cx*scale)));
    const sy=Math.max(0,Math.min(sh-1,Math.floor(cy*scale)));
    const p=(sy*sw+sx)*4,r=pixels[p],g=pixels[p+1],b=pixels[p+2];
    const lum=(r*.2126+g*.7152+b*.0722)/255;
-   const texture=.88+((seed2-Math.floor(seed2))*.24);
-   const radius=(2.18+Math.pow(lum,.8)*.52)*texture;
+   const localVariation=.94+rand2*.12;
+   const radius=(cell*.59+Math.pow(lum,.72)*.18)*localVariation;
    ctx.beginPath();ctx.arc(cx,cy,radius,0,Math.PI*2);
    ctx.fillStyle='rgb('+r+','+g+','+b+')';ctx.fill();
   }
