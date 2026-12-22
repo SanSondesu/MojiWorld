@@ -53,8 +53,8 @@ function drawPointillism(){
  // Dark, opaque "paper": the 3D raster is never visible between painted dots.
  ctx.globalCompositeOperation='source-over';
  ctx.fillStyle='#030711';ctx.fillRect(0,0,w,h);
- // Larger, individually readable marks with a gently irregular staggered layout.
- const cell=Math.max(5.0,Math.min(6.4,w/105));
+ // Fine, dense, individually visible marks with natural irregular spacing.
+ const cell=Math.max(3.25,Math.min(4.15,w/155));
  const sampleAt=(x,y)=>{
   const sx=Math.max(0,Math.min(sw-1,Math.floor(x*scale)));
   const sy=Math.max(0,Math.min(sh-1,Math.floor(y*scale)));
@@ -81,7 +81,7 @@ function drawPointillism(){
    // Small local hue/value variations keep nearby marks from becoming identical.
    const variation=.82+rand2*.38;
    r=Math.min(255,r*variation);g=Math.min(255,g*variation);bl=Math.min(255,bl*variation);
-   const radius=(1.65+Math.pow(lum,.62)*1.9)*(0.76+rand*.52);
+   const radius=(.68+Math.pow(lum,.82)*.92)*(0.86+rand*.28);
    // A restrained halo is reserved for the brightest marks, rather than every dot.
    if(lum>.62&&rand2>.58){
     const glow=ctx.createRadialGradient(cx,cy,radius*.25,cx,cy,radius*2.6);
