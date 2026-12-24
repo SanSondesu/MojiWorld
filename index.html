@@ -1,102 +1,683 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#050914"><title>MojiWorld — Night Grassland</title>
-<style>
-:root{color-scheme:dark;font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0a1422;color:#edf3fb}#world,#ascii{position:fixed;inset:0;width:100%;height:100%}#ascii{pointer-events:none;mix-blend-mode:normal;opacity:1}#shade{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,transparent 52%,#02050b2b 100%)}#hud{position:fixed;inset:0;pointer-events:none}.logo{position:absolute;top:18px;left:20px;font-size:11px;letter-spacing:.32em;color:#d4dfed;text-shadow:0 0 18px #8ba9d0}.help{position:absolute;right:20px;top:18px;text-align:right;font-size:10px;line-height:1.8;color:#c0cde0}.dot{position:absolute;left:50%;top:50%;width:3px;height:3px;border-radius:50%;background:#edf5ff;box-shadow:0 0 9px #d9eaff;transform:translate(-50%,-50%)}#status{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);padding:8px 15px;border:1px solid #d5e4f333;border-radius:30px;background:#07101dbb;color:#d0dced;font-size:10px;letter-spacing:.16em;white-space:nowrap}#intro{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:linear-gradient(#03071266,#030712d9)}.panel{width:min(500px,calc(100% - 34px));padding:30px 24px;text-align:center;border:1px solid #b8cce344;border-radius:22px;background:#07101dcc;backdrop-filter:blur(18px);box-shadow:0 25px 100px #0009}.panel h1{margin:0;font-size:clamp(30px,8vw,46px);font-weight:400;letter-spacing:.2em}.sub{margin-top:7px;color:#91a9c8;font-size:10px;letter-spacing:.34em}.panel p{font-size:13px;line-height:1.9;color:#b8c6d8;margin:18px 0 22px}button{border:1px solid #e2edf8;background:#dce9f6;color:#08111e;border-radius:28px;padding:13px 28px;font-weight:650;letter-spacing:.12em}#mobile{display:none;position:fixed;inset:0;height:100%;z-index:4;pointer-events:none}#stick{position:absolute;left:20px;bottom:24px;width:112px;height:112px;border:1px solid #d8e7f466;border-radius:50%;background:#cbdcf51a;pointer-events:auto;touch-action:none}#nub{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:#d9e8f577;border:1px solid #fff8}#look{position:absolute;inset:0;width:100%;height:100%;pointer-events:auto;touch-action:none;z-index:1}#stick{z-index:2}#zoom{position:absolute;right:20px;bottom:18px;z-index:3;display:flex;gap:9px;pointer-events:auto}#zoom button{width:43px;height:43px;padding:0;border:1px solid #d8e7f488;background:#101b2ccc;color:#eef5ff;border-radius:50%;font-size:22px;line-height:1;touch-action:manipulation}@media(pointer:coarse){#mobile{display:block}.help{display:none}#status{bottom:158px}}
-</style></head>
-<body><div id="world"></div><canvas id="ascii"></canvas><div id="shade"></div>
-<div id="hud"><div class="logo">MOJIWORLD <span style="opacity:.45">/ FIELD 001</span></div><div class="help">W A S D　MOVE<br>MOUSE　LOOK<br>SHIFT　WALK SLOWLY<br>＋／−　ZOOM　 HOME　RESET ZOOM<br>ESC　RELEASE MOUSE</div><div class="dot"></div><div id="status">A QUIET NIGHT ON THE OPEN PLAIN</div></div>
-<div id="mobile"><div id="stick"><div id="nub"></div></div><div id="look"></div><div id="zoom"><button id="zoomIn" aria-label="ズームイン">＋</button><button id="zoomOut" aria-label="ズームアウト">−</button></div></div>
-<div id="intro"><div class="panel"><h1>MojiWorld</h1><div class="sub">NIGHT GRASSLAND</div><p>遠くに連なる大きな山々。<br>月明かりに浮かぶ草原と、静かに漂う文字。<br>自分の足で、この夜の世界を歩いてみよう。</p><button id="start">草原に入る</button><p style="font-size:10px;color:#8294ac;margin-bottom:0">PC：WASDで移動・マウスで視点操作<br>スマートフォン：左スティックで移動・右側ドラッグで視点操作</p></div></div>
-<script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-const mount=document.querySelector('#world'),ascii=document.querySelector('#ascii'),ctx=ascii.getContext('2d');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x0a1422);scene.fog=new THREE.FogExp2(0x1a2a3b,.00135);
-const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,1000);camera.position.set(0,1.72,10);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.48;mount.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xd6e6ff,0x526b4b,2.35));const moonLight=new THREE.DirectionalLight(0xe8efff,3.0);moonLight.position.set(-45,75,30);scene.add(moonLight);
-const moon=new THREE.Mesh(new THREE.SphereGeometry(9.5,48,36),new THREE.MeshBasicMaterial({color:0xfff1c9}));moon.position.set(-24,88,-270);scene.add(moon);
-const heightAt=(x,z)=>Math.sin(x*.021)*.72+Math.cos(z*.018)*.58+Math.sin((x+z)*.012)*.42+Math.cos((x-z)*.008)*.26;
-const groundGeo=new THREE.PlaneGeometry(700,700,180,180);groundGeo.rotateX(-Math.PI/2);const gp=groundGeo.attributes.position;for(let i=0;i<gp.count;i++){const x=gp.getX(i),z=gp.getZ(i);gp.setY(i,heightAt(x,z));}groundGeo.computeVertexNormals();scene.add(new THREE.Mesh(groundGeo,new THREE.MeshStandardMaterial({color:0x203329,roughness:1})));
-// World-anchored ground stipples: these marks belong to the terrain and move with it as the camera travels.
-const groundDotCount=68000,groundDotGeo=new THREE.CircleGeometry(1,7),groundDots=new THREE.InstancedMesh(groundDotGeo,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}),groundDotCount);
-const groundDotDummy=new THREE.Object3D(),groundDotColor=new THREE.Color();
-for(let i=0;i<groundDotCount;i++){
- const x=(Math.random()-.5)*560,z=(Math.random()-.5)*560;
- const radius=.045+Math.pow(Math.random(),1.8)*.095;
- groundDotDummy.position.set(x,heightAt(x,z)+.035,z);
- groundDotDummy.rotation.set(-Math.PI/2,0,Math.random()*Math.PI*2);
- groundDotDummy.scale.set(radius*(.72+Math.random()*.65),radius*(.72+Math.random()*.65),1);
- groundDotDummy.updateMatrix();groundDots.setMatrixAt(i,groundDotDummy.matrix);
- groundDotColor.setHSL([.29,.34,.39][Math.floor(Math.random()*3)],.28+Math.random()*.22,.115+Math.random()*.095);
- groundDots.setColorAt(i,groundDotColor);
-}
-scene.add(groundDots);
-function ridge(z,baseY,peakY,color,seed){const v=[],idx=[],n=150;for(let i=0;i<=n;i++){const x=(i/n-.5)*720,w=Math.sin(i*.115+seed)*.5+Math.sin(i*.037+seed*2)*.34+Math.sin(i*.29+seed)*.16,shape=THREE.MathUtils.clamp(.22+(w+1)*.39,.12,1),peak=baseY+shape*peakY;v.push(x,baseY,z,x,peak,z)}for(let i=0;i<n;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(idx);g.computeVertexNormals();scene.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({color,roughness:1,flatShading:true,side:THREE.DoubleSide})))}
-ridge(-220,-12,116,0x293b49,1.3);ridge(-180,-8,88,0x30463f,4.7);ridge(-145,-5,58,0x394b35,8.2);
-const starCount=5600,starPositions=new Float32Array(starCount*3);for(let i=0;i<starCount;i++){const a=Math.random()*Math.PI*2,r=160+Math.random()*400;starPositions[i*3]=Math.cos(a)*r;starPositions[i*3+1]=35+Math.random()*185;starPositions[i*3+2]=-60-Math.random()*470}const starGeo=new THREE.BufferGeometry();starGeo.setAttribute('position',new THREE.BufferAttribute(starPositions,3));scene.add(new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xe1eaff,size:1.15,transparent:true,opacity:.96,sizeAttenuation:true})));
-const bladeGeo=new THREE.BufferGeometry();bladeGeo.setAttribute('position',new THREE.Float32BufferAttribute([-.11,0,0,.11,0,0,-.075,.34,0,.075,.34,0,-.035,.72,0,.035,.72,0,0,1,0],3));bladeGeo.setIndex([0,1,2,1,3,2,2,3,4,3,5,4,4,5,6]);bladeGeo.computeVertexNormals();const bladeMat=new THREE.MeshBasicMaterial({color:0xffffff,vertexColors:true,side:THREE.DoubleSide,toneMapped:false});bladeMat.onBeforeCompile=shader=>{shader.uniforms.uWindTime={value:0};shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nuniform float uWindTime;');shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat windPhase=uWindTime*.72+instanceMatrix[3][0]*.045+instanceMatrix[3][2]*.052;\ntransformed.x+=sin(windPhase+position.y*1.65)*.075*position.y;\n#endif');bladeMat.userData.windShader=shader;};bladeMat.customProgramCacheKey=()=> 'moji-grass-wind-v1';const bladeCount=190000,grass=new THREE.InstancedMesh(bladeGeo,bladeMat,bladeCount),dummy=new THREE.Object3D(),color=new THREE.Color();for(let i=0;i<bladeCount;i++){const x=(Math.random()-.5)*390,z=(Math.random()-.5)*390,h=.34+Math.pow(Math.random(),1.35)*1.18;dummy.position.set(x,heightAt(x,z)-.018,z);dummy.scale.set(.62+Math.random()*.42,h,1);dummy.rotation.set((Math.random()-.5)*.1,Math.random()*Math.PI,(Math.random()-.5)*.1);dummy.updateMatrix();grass.setMatrixAt(i,dummy.matrix);color.setHSL([.235,.255,.275,.30,.325,.35][Math.floor(Math.random()*6)]+(Math.random()-.5)*.018,.78+Math.random()*.18,.62+Math.random()*.16);grass.setColorAt(i,color)}scene.add(grass);
-const moteCount=800,motePositions=new Float32Array(moteCount*3);for(let i=0;i<moteCount;i++){motePositions[i*3]=(Math.random()-.5)*170;motePositions[i*3+1]=.3+Math.random()*17;motePositions[i*3+2]=(Math.random()-.5)*170}const moteGeo=new THREE.BufferGeometry();moteGeo.setAttribute('position',new THREE.BufferAttribute(motePositions,3));scene.add(new THREE.Points(moteGeo,new THREE.PointsMaterial({color:0xc8d8d5,size:.12,transparent:true,opacity:.7})));
-let yaw=0,pitch=-.035,locked=false;const keys={};document.addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Equal','Minus'].includes(e.code))e.preventDefault();if(e.code==='Equal'||e.code==='NumpadAdd')zoomBy(-4);if(e.code==='Minus'||e.code==='NumpadSubtract')zoomBy(4);if(e.code==='Home'){camera.fov=72;camera.updateProjectionMatrix()}});document.addEventListener('keyup',e=>keys[e.code]=false);renderer.domElement.addEventListener('click',()=>{if(!matchMedia('(pointer:coarse)').matches)renderer.domElement.requestPointerLock?.()});document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===renderer.domElement);document.addEventListener('mousemove',e=>{if(locked)turn(e.movementX,e.movementY)});function turn(dx,dy){yaw-=dx*.0022;pitch=THREE.MathUtils.clamp(pitch-dy*.0022,-1.2,1.2)}
-let joy={x:0,y:0},joyPointer=null;const stick=document.querySelector('#stick'),nub=document.querySelector('#nub'),lookArea=document.querySelector('#look');const lookPointers=new Map();let pinchDistance=0;function setJoy(e){const r=stick.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,d=Math.min(42,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);joy={x:Math.cos(a)*d/42,y:Math.sin(a)*d/42};nub.style.transform=`translate(${joy.x*37}px,${joy.y*37}px)`}stick.addEventListener('pointerdown',e=>{joyPointer=e.pointerId;stick.setPointerCapture(e.pointerId);setJoy(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer)setJoy(e)});function clearJoy(e){if(e&&e.pointerId!==joyPointer)return;joyPointer=null;joy={x:0,y:0};nub.style.transform=''}stick.addEventListener('pointerup',clearJoy);stick.addEventListener('pointercancel',clearJoy);stick.addEventListener('lostpointercapture',clearJoy);function pinchGap(){const pts=[...lookPointers.values()];return pts.length>1?Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y):0}lookArea.addEventListener('pointerdown',e=>{lookPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});lookArea.setPointerCapture(e.pointerId);pinchDistance=pinchGap()});lookArea.addEventListener('pointermove',e=>{const prev=lookPointers.get(e.pointerId);if(!prev)return;const dx=e.clientX-prev.x,dy=e.clientY-prev.y;lookPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(lookPointers.size>=2){const gap=pinchGap();if(pinchDistance>0&&gap>0){camera.fov=THREE.MathUtils.clamp(camera.fov+(pinchDistance-gap)*.10,38,92);camera.updateProjectionMatrix()}pinchDistance=gap}else{turn(dx,dy)}});function endLook(e){lookPointers.delete(e.pointerId);pinchDistance=pinchGap()}lookArea.addEventListener('pointerup',endLook);lookArea.addEventListener('pointercancel',endLook);lookArea.addEventListener('lostpointercapture',endLook);function zoomBy(delta){camera.fov=THREE.MathUtils.clamp(camera.fov+delta,38,92);camera.updateProjectionMatrix()}document.querySelector('#zoomIn').addEventListener('click',()=>zoomBy(-7));document.querySelector('#zoomOut').addEventListener('click',()=>zoomBy(7));renderer.domElement.addEventListener('wheel',e=>{camera.fov=THREE.MathUtils.clamp(camera.fov+Math.sign(e.deltaY)*3,38,92);camera.updateProjectionMatrix()},{passive:true});
-const sample=document.createElement('canvas'),sctx=sample.getContext('2d',{willReadFrequently:true});let dotFrame=0;
-function drawPointillism(){
- if(++dotFrame%2!==0)return;
- const w=innerWidth,h=innerHeight;
- if(ascii.width!==w||ascii.height!==h){ascii.width=w;ascii.height=h}
- const scale=.5,sw=Math.max(1,Math.ceil(w*scale)),sh=Math.max(1,Math.ceil(h*scale));
- if(sample.width!==sw||sample.height!==sh){sample.width=sw;sample.height=sh}
- sctx.drawImage(renderer.domElement,0,0,sw,sh);
- const pixels=sctx.getImageData(0,0,sw,sh).data;
- // Dark, opaque "paper": the 3D raster is never visible between painted dots.
- ctx.globalCompositeOperation='source-over';
- ctx.fillStyle='#030711';ctx.fillRect(0,0,w,h);
- // Fine, dense, individually visible marks with natural irregular spacing.
- const cell=Math.max(3.25,Math.min(4.15,w/155));
- const sampleAt=(x,y)=>{
-  const sx=Math.max(0,Math.min(sw-1,Math.floor(x*scale)));
-  const sy=Math.max(0,Math.min(sh-1,Math.floor(y*scale)));
-  const p=(sy*sw+sx)*4;
-  const lift=v=>255*Math.pow(v/255,.88);return [lift(pixels[p]),lift(pixels[p+1]),lift(pixels[p+2])];
- };
- for(let row=0,y=-cell;y<h+cell;y+=cell,row++){
-  const stagger=(row%2)*cell*.5;
-  for(let col=0,x=-cell;x<w+cell;x+=cell,col++){
-   const q=Math.sin(col*127.1+row*311.7)*43758.5453;
-   const q2=Math.sin(col*269.5+row*183.3)*24634.6345;
-   const rand=q-Math.floor(q),rand2=q2-Math.floor(q2);
-   const cx=x+stagger+cell*.5+(rand-.5)*cell*.78;
-   const cy=y+cell*.5+(rand2-.5)*cell*.78;
-   const base=sampleAt(cx,cy);
-   const lum=(base[0]*.2126+base[1]*.7152+base[2]*.0722)/255;
-   // Leave deep shadows as dark paper; paint midtones and highlights as distinct marks.
-   if(lum<.018)continue;
-   const neighbor=sampleAt(cx+(rand-.5)*cell*1.2,cy+(rand2-.5)*cell*1.2);
-   const mix=.18+rand*.24;
-   let r=base[0]*(1-mix)+neighbor[0]*mix;
-   let g=base[1]*(1-mix)+neighbor[1]*mix;
-   let bl=base[2]*(1-mix)+neighbor[2]*mix;
-   // Small local hue/value variations keep nearby marks from becoming identical.
-   const variation=.88+rand2*.30;
-   r=Math.min(255,r*variation);g=Math.min(255,g*variation);bl=Math.min(255,bl*variation);
-   const radius=(.68+Math.pow(lum,.82)*.92)*(0.86+rand*.28);
-   // A restrained halo is reserved for the brightest marks, rather than every dot.
-   if(lum>.62&&rand2>.58){
-    const glow=ctx.createRadialGradient(cx,cy,radius*.25,cx,cy,radius*2.6);
-    glow.addColorStop(0,'rgba('+r+','+g+','+bl+',.24)');
-    glow.addColorStop(1,'rgba('+r+','+g+','+bl+',0)');
-    ctx.fillStyle=glow;ctx.beginPath();ctx.arc(cx,cy,radius*2.6,0,Math.PI*2);ctx.fill();
-   }
-   ctx.beginPath();ctx.arc(cx,cy,radius,0,Math.PI*2);
-   ctx.fillStyle='rgb('+Math.round(r)+','+Math.round(g)+','+Math.round(bl)+')';ctx.fill();
-  }
- }
- // Render the moon as one clean, luminous disc above the pointillist landscape.
- const moonScreen=moon.position.clone().project(camera);
- if(moonScreen.z<1){const mx=(moonScreen.x*.5+.5)*w,my=(-moonScreen.y*.5+.5)*h;const edge=moon.position.clone().add(new THREE.Vector3(9.5,0,0)).project(camera);const mr=Math.max(8,Math.abs(edge.x-moonScreen.x)*w*.5);if(mx>-mr&&mx<w+mr&&my>-mr&&my<h+mr){const halo=ctx.createRadialGradient(mx,my,mr*.72,mx,my,mr*2.8);halo.addColorStop(0,'rgba(255,239,190,.22)');halo.addColorStop(1,'rgba(255,239,190,0)');ctx.fillStyle=halo;ctx.beginPath();ctx.arc(mx,my,mr*2.8,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(mx,my,mr,0,Math.PI*2);ctx.fillStyle='#fff0c7';ctx.fill();}}
-}
-let previous=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-previous)/1000,.04);previous=now;let forward=((keys.KeyW||keys.ArrowUp)?1:0)-((keys.KeyS||keys.ArrowDown)?1:0)-joy.y,right=((keys.KeyD||keys.ArrowRight)?1:0)-((keys.KeyA||keys.ArrowLeft)?1:0)+joy.x;const mag=Math.hypot(forward,right);if(mag>1){forward/=mag;right/=mag}const speed=(keys.ShiftLeft||keys.ShiftRight)?2.1:5;camera.position.x+=(-Math.sin(yaw)*forward+Math.cos(yaw)*right)*speed*dt;camera.position.z+=(-Math.cos(yaw)*forward-Math.sin(yaw)*right)*speed*dt;camera.position.y=heightAt(camera.position.x,camera.position.z)+1.72;camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0);const p=moteGeo.attributes.position;for(let i=0;i<moteCount;i++){let y=p.getY(i)+Math.sin(now*.00045+i*1.7)*.0018;if(y>18)y=.3;p.setY(i,y)}p.needsUpdate=true;if(bladeMat.userData.windShader)bladeMat.userData.windShader.uniforms.uWindTime.value=now*.001;renderer.render(scene,camera);drawPointillism()}requestAnimationFrame(animate);
-document.querySelector('#start').addEventListener('click',()=>{document.querySelector('#intro').style.display='none';if(!matchMedia('(pointer:coarse)').matches)renderer.domElement.requestPointerLock?.()});addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-</script></body></html>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0753a7">
+  <meta name="description" content="夜０時の発光珊瑚礁。34匹の熱帯魚が泳ぐ、青く明るい夜の海を自由に眺める3Dゲーム。">
+  <title>Sea Turtle in Warm Sea — 夜０時の発光珊瑚礁</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+      background: #063a80;
+      color: #f2f8ff;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: #063a80;
+    }
+    #world {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      outline: none;
+    }
+    .reef-heading {
+      position: fixed;
+      z-index: 2;
+      top: 0;
+      left: 0;
+      right: 0;
+      min-height: 142px;
+      padding: max(16px, env(safe-area-inset-top)) 24px 26px;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg,
+          rgba(5, 71, 155, .97) 0%,
+          rgba(5, 76, 164, .93) 56%,
+          rgba(5, 66, 143, .76) 82%,
+          rgba(5, 66, 143, 0) 100%);
+      text-shadow: 0 1px 9px rgba(0, 24, 68, .38);
+    }
+    .eyebrow {
+      margin: 0 0 8px;
+      color: rgba(227, 243, 255, .76);
+      font-size: 10px;
+      letter-spacing: .16em;
+      font-weight: 600;
+    }
+    h1 {
+      margin: 0 0 8px;
+      color: #fff;
+      font-size: clamp(21px, 4.2vw, 29px);
+      line-height: 1.25;
+      font-weight: 650;
+      letter-spacing: .11em;
+    }
+    .description {
+      margin: 0;
+      max-width: 980px;
+      color: rgba(242, 249, 255, .94);
+      font-size: clamp(10px, 1.7vw, 12px);
+      line-height: 1.7;
+      letter-spacing: .025em;
+    }
+    .music-button {
+      position: fixed;
+      z-index: 4;
+      left: max(18px, env(safe-area-inset-left));
+      bottom: max(17px, env(safe-area-inset-bottom));
+      max-width: calc(100vw - 36px);
+      border: 1px solid rgba(225, 245, 255, .27);
+      border-radius: 999px;
+      padding: 10px 17px;
+      color: #fff;
+      background: linear-gradient(120deg, rgba(31, 112, 190, .92), rgba(52, 118, 183, .83));
+      box-shadow: 0 5px 22px rgba(0, 34, 95, .25), inset 0 1px 0 rgba(255,255,255,.15);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      font: inherit;
+      font-size: 11px;
+      letter-spacing: .035em;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: background .2s ease, transform .2s ease;
+    }
+    .music-button:active { transform: translateY(1px) scale(.985); }
+    .music-button:focus-visible { outline: 2px solid #d8f4ff; outline-offset: 3px; }
+    .status {
+      position: fixed;
+      z-index: 3;
+      right: max(15px, env(safe-area-inset-right));
+      bottom: max(18px, env(safe-area-inset-bottom));
+      color: rgba(223, 242, 255, .62);
+      font-size: 9px;
+      letter-spacing: .12em;
+      pointer-events: none;
+      text-align: right;
+    }
+    .error {
+      position: fixed;
+      z-index: 10;
+      inset: auto 14px 66px;
+      display: none;
+      padding: 12px 15px;
+      border: 1px solid rgba(255,255,255,.22);
+      border-radius: 12px;
+      color: #fff;
+      background: rgba(11, 35, 73, .9);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+    @media (max-width: 600px) {
+      .reef-heading {
+        min-height: 136px;
+        padding-left: 16px;
+        padding-right: 14px;
+        padding-bottom: 24px;
+      }
+      .eyebrow { margin-bottom: 6px; font-size: 9px; }
+      h1 { font-size: 21px; letter-spacing: .08em; }
+      .description { font-size: 10px; line-height: 1.6; max-width: 100%; }
+      .music-button { padding: 9px 13px; font-size: 10px; }
+      .status { display: none; }
+    }
+    @media (max-height: 520px) {
+      .reef-heading { min-height: 112px; padding-top: 9px; padding-bottom: 16px; }
+      h1 { font-size: 19px; margin-bottom: 5px; }
+      .description { line-height: 1.45; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="world" aria-label="34匹の熱帯魚が泳ぐ夜の発光珊瑚礁"></canvas>
+
+  <header class="reef-heading">
+    <p class="eyebrow">SEA TURTLE IN WARM SEA</p>
+    <h1>夜０時の発光珊瑚礁</h1>
+    <p class="description">
+      満天の星々と明るい月光が差し込む夜の海。<br>
+      リアルな姿をした34匹の熱帯魚が、極限まで高密度化された光るサンゴの森を泳ぎ回ります。<br>
+      ドラッグで視点移動 / スクロールでズーム
+    </p>
+  </header>
+
+  <button class="music-button" id="musicToggle" type="button">♫ 音楽を再生（ピアノソロ）</button>
+  <div class="status" aria-hidden="true">DRAG TO LOOK&nbsp; / &nbsp;SCROLL TO ZOOM</div>
+  <div class="error" id="errorBox" role="status"></div>
+
+  <script type="module">
+    const errorBox = document.getElementById("errorBox");
+    const showError = (message) => {
+      errorBox.textContent = message;
+      errorBox.style.display = "block";
+    };
+
+    try {
+      const THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+      const CONTROLS_URL = "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js";
+      const THREE = await import(THREE_URL);
+      const { OrbitControls } = await import(CONTROLS_URL);
+
+      const canvas = document.getElementById("world");
+      const renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: true,
+        alpha: false,
+        powerPreference: "high-performance"
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.22;
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x063b83);
+      scene.fog = new THREE.Fog(0x0b4a91, 28, 76);
+
+      const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 130);
+      camera.position.set(0, 10.5, 26);
+
+      const controls = new OrbitControls(camera, renderer.domElement);
+      controls.target.set(0, 3.0, -1.4);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.055;
+      controls.enablePan = false;
+      controls.minDistance = 10;
+      controls.maxDistance = 57;
+      controls.minPolarAngle = 0.5;
+      controls.maxPolarAngle = 1.48;
+      controls.rotateSpeed = 0.62;
+      controls.zoomSpeed = 0.72;
+      controls.update();
+
+      scene.add(new THREE.HemisphereLight(0x9edfff, 0x153d66, 1.65));
+      const moonLight = new THREE.DirectionalLight(0xc2eaff, 2.05);
+      moonLight.position.set(-9, 22, 13);
+      scene.add(moonLight);
+      const softBlue = new THREE.PointLight(0x2a9cff, 1.25, 54);
+      softBlue.position.set(4, 9, -11);
+      scene.add(softBlue);
+      const aquaFill = new THREE.PointLight(0x56d9eb, 0.85, 42);
+      aquaFill.position.set(-13, 4, 3);
+      scene.add(aquaFill);
+
+      const rand = (a, b) => a + Math.random() * (b - a);
+      const pick = (items) => items[Math.floor(Math.random() * items.length)];
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+      // The seabed is deliberately simple and slightly uneven, not a perfect plane.
+      const floorGeometry = new THREE.PlaneGeometry(62, 62, 32, 32);
+      const floorPositions = floorGeometry.attributes.position;
+      for (let i = 0; i < floorPositions.count; i++) {
+        const x = floorPositions.getX(i);
+        const y = floorPositions.getY(i);
+        const wave = Math.sin(x * 0.22) * 0.075 + Math.cos(y * 0.19) * 0.09
+          + Math.sin((x + y) * 0.11) * 0.055;
+        floorPositions.setZ(i, wave);
+      }
+      floorGeometry.computeVertexNormals();
+      floorGeometry.rotateX(-Math.PI / 2);
+      const seabed = new THREE.Mesh(
+        floorGeometry,
+        new THREE.MeshStandardMaterial({
+          color: 0x9be8e9,
+          roughness: 1,
+          metalness: 0,
+          flatShading: true
+        })
+      );
+      seabed.position.y = -0.86;
+      scene.add(seabed);
+
+      // Sparse stars above the distant reef create the midnight-sea feeling.
+      const starVertices = [];
+      const starColors = [];
+      for (let i = 0; i < 230; i++) {
+        starVertices.push(rand(-42, 42), rand(12, 31), rand(-38, 28));
+        const c = pick([0xc8eaff, 0xffffff, 0x8acaff, 0xb0dfff]);
+        starColors.push(((c >> 16) & 255) / 255, ((c >> 8) & 255) / 255, (c & 255) / 255);
+      }
+      const starGeometry = new THREE.BufferGeometry();
+      starGeometry.setAttribute("position", new THREE.Float32BufferAttribute(starVertices, 3));
+      starGeometry.setAttribute("color", new THREE.Float32BufferAttribute(starColors, 3));
+      const stars = new THREE.Points(
+        starGeometry,
+        new THREE.PointsMaterial({
+          size: 0.11,
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.88,
+          sizeAttenuation: true,
+          depthWrite: false
+        })
+      );
+      scene.add(stars);
+
+      const reefGroup = new THREE.Group();
+      scene.add(reefGroup);
+
+      const rockMaterials = [0x627f9f, 0x7189a8, 0x496f91, 0x8295a7].map((color) =>
+        new THREE.MeshStandardMaterial({ color, flatShading: true, roughness: 1 })
+      );
+      for (let i = 0; i < 21; i++) {
+        const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(rand(0.38, 0.92), 0), pick(rockMaterials));
+        rock.position.set(rand(-23, 23), -0.48 + rand(-0.04, 0.14), rand(-20, 18));
+        rock.scale.set(rand(0.9, 1.5), rand(0.42, 0.85), rand(0.85, 1.35));
+        rock.rotation.set(rand(-0.25, 0.25), rand(0, Math.PI), rand(-0.24, 0.24));
+        reefGroup.add(rock);
+      }
+
+      // Bright, low-poly coral mounds and plate-like forms.
+      const coralColors = [0xff49ad, 0xf328a2, 0xffa52d, 0xffdb23, 0x26d8d0, 0x9a61ef, 0xff70c8];
+      const coralMaterials = coralColors.map((color, i) =>
+        new THREE.MeshStandardMaterial({
+          color,
+          roughness: 0.76,
+          flatShading: true,
+          emissive: color,
+          emissiveIntensity: i % 3 === 0 ? 0.16 : 0.09
+        })
+      );
+      for (let i = 0; i < 48; i++) {
+        const cluster = new THREE.Group();
+        const colorMaterial = pick(coralMaterials);
+        const x = rand(-22, 22);
+        const z = rand(-19, 17);
+        const mound = new THREE.Mesh(new THREE.IcosahedronGeometry(rand(0.38, 0.72), 0), colorMaterial);
+        mound.scale.set(rand(1.0, 1.75), rand(0.36, 0.72), rand(0.8, 1.4));
+        mound.position.y = -0.53;
+        cluster.add(mound);
+        if (i % 3 === 0) {
+          const plate = new THREE.Mesh(
+            new THREE.CylinderGeometry(rand(0.42, 0.82), rand(0.55, 0.95), 0.16, 7, 1),
+            pick(coralMaterials)
+          );
+          plate.position.set(rand(-0.25, 0.25), -0.32, rand(-0.18, 0.18));
+          plate.rotation.y = rand(0, Math.PI);
+          cluster.add(plate);
+        }
+        cluster.position.set(x, 0, z);
+        cluster.rotation.y = rand(0, Math.PI * 2);
+        reefGroup.add(cluster);
+      }
+
+      // Small branching coral: deliberately angular and a little irregular.
+      const branchColors = [0x12c5ca, 0xb14be0, 0xffa72b, 0xef54b5, 0x77d82e];
+      function addBranch(parent, from, to, radius, material) {
+        const start = new THREE.Vector3(from[0], from[1], from[2]);
+        const end = new THREE.Vector3(to[0], to[1], to[2]);
+        const direction = new THREE.Vector3().subVectors(end, start);
+        const length = direction.length();
+        const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.55, radius, length, 5), material);
+        mesh.position.copy(start).add(end).multiplyScalar(0.5);
+        mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
+        parent.add(mesh);
+      }
+      for (let i = 0; i < 27; i++) {
+        const branchGroup = new THREE.Group();
+        const material = new THREE.MeshStandardMaterial({
+          color: pick(branchColors),
+          flatShading: true,
+          roughness: 0.82,
+          emissive: 0x062b39,
+          emissiveIntensity: 0.12
+        });
+        const height = rand(0.45, 1.25);
+        addBranch(branchGroup, [0, -0.66, 0], [rand(-0.1, 0.1), height * 0.35, 0], rand(0.055, 0.09), material);
+        for (let b = 0; b < 3; b++) {
+          const side = b - 1;
+          const end = [side * rand(0.22, 0.48), height * rand(0.55, 1), rand(-0.15, 0.15)];
+          addBranch(branchGroup, [side * 0.08, height * 0.18, 0], end, rand(0.035, 0.065), material);
+          const tip = new THREE.Mesh(new THREE.IcosahedronGeometry(rand(0.09, 0.15), 0), material);
+          tip.position.set(end[0], end[1], end[2]);
+          branchGroup.add(tip);
+        }
+        branchGroup.position.set(rand(-22, 22), 0, rand(-19, 17));
+        branchGroup.rotation.y = rand(0, Math.PI * 2);
+        reefGroup.add(branchGroup);
+      }
+
+      // Flat ribbon-like sea grass. Individual blades bend slightly over time.
+      const grassBlades = [];
+      const grassPalette = [0x168b39, 0x24a438, 0x45b92e, 0x0c7138, 0x74ba32];
+      function makeBlade(height, width, color, phase, lean) {
+        const segments = 5;
+        const verts = [];
+        const indices = [];
+        for (let i = 0; i <= segments; i++) {
+          const t = i / segments;
+          const centerX = lean * t * t + Math.sin(t * Math.PI) * 0.08;
+          const w = width * (1 - 0.68 * t);
+          verts.push(centerX - w * 0.5, t * height, 0);
+          verts.push(centerX + w * 0.5, t * height, 0);
+          if (i < segments) {
+            const a = i * 2;
+            indices.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+          }
+        }
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute("position", new THREE.Float32BufferAttribute(verts, 3));
+        geometry.setIndex(indices);
+        geometry.computeVertexNormals();
+        const material = new THREE.MeshStandardMaterial({
+          color,
+          side: THREE.DoubleSide,
+          roughness: 0.9,
+          flatShading: true,
+          emissive: color,
+          emissiveIntensity: 0.045
+        });
+        const blade = new THREE.Mesh(geometry, material);
+        blade.userData.phase = phase;
+        blade.userData.lean = lean;
+        return blade;
+      }
+      for (let i = 0; i < 58; i++) {
+        const tuft = new THREE.Group();
+        const count = Math.random() < 0.42 ? 1 : (Math.random() < 0.7 ? 2 : 3);
+        for (let b = 0; b < count; b++) {
+          const h = rand(0.55, 3.85);
+          const blade = makeBlade(h, rand(0.12, 0.38), pick(grassPalette), rand(0, Math.PI * 2), rand(-0.48, 0.48));
+          blade.position.x = rand(-0.16, 0.16);
+          blade.position.z = rand(-0.09, 0.09);
+          tuft.add(blade);
+          grassBlades.push(blade);
+        }
+        tuft.position.set(rand(-23, 23), -0.8, rand(-19, 18));
+        tuft.rotation.y = rand(0, Math.PI);
+        reefGroup.add(tuft);
+      }
+
+      // A few short dark stems and tiny coral shoots preserve the slightly rough original floor.
+      const stemMaterial = new THREE.MeshStandardMaterial({ color: 0x1f514b, flatShading: true, roughness: 1 });
+      for (let i = 0; i < 95; i++) {
+        const height = rand(0.12, 0.74);
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.035, height, 4), stemMaterial);
+        stem.position.set(rand(-24, 24), -0.8 + height * 0.5, rand(-19, 18));
+        stem.rotation.z = rand(-0.15, 0.15);
+        reefGroup.add(stem);
+      }
+
+      // 34 individually varied fish. Their simple, faceted bodies are intentionally not over-smoothed.
+      const fishPalette = [
+        0x0876ff, 0x08b7a5, 0xf52da8, 0xff8a24, 0xf4d51d,
+        0x19d4d0, 0x2764ec, 0xf06cc9, 0x87d927, 0xff633c
+      ];
+      const fishGroups = [];
+      function makeTriangle(points, material) {
+        const shape = new THREE.Shape();
+        shape.moveTo(points[0][0], points[0][1]);
+        for (let i = 1; i < points.length; i++) shape.lineTo(points[i][0], points[i][1]);
+        shape.closePath();
+        return new THREE.Mesh(new THREE.ShapeGeometry(shape), material);
+      }
+      function createFish(index) {
+        const group = new THREE.Group();
+        const color = pick(fishPalette);
+        const bodyMaterial = new THREE.MeshStandardMaterial({ color, flatShading: true, roughness: 0.56, metalness: 0.02 });
+        const finMaterial = new THREE.MeshStandardMaterial({
+          color: new THREE.Color(color).multiplyScalar(rand(0.78, 1.22)),
+          flatShading: true,
+          roughness: 0.62,
+          side: THREE.DoubleSide
+        });
+        const paleMaterial = new THREE.MeshStandardMaterial({ color: 0xffe9f4, flatShading: true, side: THREE.DoubleSide });
+        const body = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), bodyMaterial);
+        const bodyScale = index % 7 === 0 ? rand(1.18, 1.48) : rand(0.72, 1.16);
+        body.scale.set(1.22, rand(0.68, 0.88), rand(0.57, 0.72));
+        group.add(body);
+
+        const tail = makeTriangle([[0, 0], [-0.78, -0.62], [-0.58, 0], [-0.78, 0.62]], finMaterial);
+        tail.rotation.y = Math.PI / 2;
+        tail.position.x = -1.12;
+        group.add(tail);
+
+        const dorsal = makeTriangle([[-0.48, 0.55], [-0.1, 1.04], [0.36, 0.55]], finMaterial);
+        dorsal.position.z = -0.015;
+        group.add(dorsal);
+        const lower = makeTriangle([[-0.38, -0.52], [0.12, -0.88], [0.3, -0.5]], finMaterial);
+        lower.position.z = 0.02;
+        group.add(lower);
+
+        const pectoralFins = [];
+        for (const side of [-1, 1]) {
+          const pectoral = makeTriangle([[0.22, 0.22], [-0.34, -0.42], [0.06, -0.28]], finMaterial);
+          pectoral.position.set(0.02, -0.06, side * 0.47);
+          pectoral.rotation.y = side * 0.18;
+          group.add(pectoral);
+          pectoralFins.push(pectoral);
+
+          const eyeWhite = new THREE.Mesh(
+            new THREE.SphereGeometry(0.155, 8, 6),
+            new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 })
+          );
+          eyeWhite.position.set(0.58, 0.14, side * 0.49);
+          group.add(eyeWhite);
+          const pupil = new THREE.Mesh(
+            new THREE.SphereGeometry(0.074, 8, 6),
+            new THREE.MeshStandardMaterial({ color: 0x101b2b, roughness: 0.28 })
+          );
+          pupil.position.set(0.63, 0.14, side * 0.615);
+          group.add(pupil);
+        }
+
+        // Some fish have simple pale bars or colored patches, never perfectly uniform.
+        const patternType = index % 4;
+        if (patternType === 0 || patternType === 2) {
+          const stripeCount = patternType === 0 ? 2 : 3;
+          for (const side of [-1, 1]) {
+            for (let s = 0; s < stripeCount; s++) {
+              const stripe = new THREE.Mesh(
+                new THREE.BoxGeometry(0.085, rand(0.66, 0.88), 0.028),
+                paleMaterial
+              );
+              stripe.position.set(-0.3 + s * 0.27, 0, side * 0.635);
+              stripe.rotation.z = rand(-0.08, 0.08);
+              group.add(stripe);
+            }
+          }
+        } else if (patternType === 1) {
+          const patch = new THREE.Mesh(
+            new THREE.SphereGeometry(0.31, 7, 5),
+            new THREE.MeshStandardMaterial({ color: pick([0xf7ec65, 0x51f0d2, 0xffc4e8]), flatShading: true })
+          );
+          patch.scale.set(0.9, 0.72, 0.16);
+          patch.position.set(-0.34, 0.07, 0.635);
+          group.add(patch);
+        }
+
+        group.scale.setScalar(bodyScale);
+        const direction = Math.random() < 0.5 ? -1 : 1;
+        group.rotation.y = direction < 0 ? Math.PI : 0;
+        const fish = {
+          group,
+          tail,
+          pectoralFins,
+          direction,
+          speed: rand(0.42, 1.12),
+          phase: rand(0, Math.PI * 2),
+          baseY: rand(1.55, 7.6),
+          baseZ: rand(-16, 14),
+          x: rand(-22, 22),
+          baseScale: bodyScale,
+          directionAngle: direction < 0 ? Math.PI : 0
+        };
+        group.position.set(fish.x, fish.baseY, fish.baseZ);
+        fishGroups.push(fish);
+        scene.add(group);
+      }
+      for (let i = 0; i < 34; i++) createFish(i);
+
+      // Small suspended particles are kept subtle; they should not obscure the fish.
+      const particlePositions = [];
+      for (let i = 0; i < 135; i++) {
+        particlePositions.push(rand(-24, 24), rand(0.2, 11), rand(-19, 18));
+      }
+      const particleGeometry = new THREE.BufferGeometry();
+      particleGeometry.setAttribute("position", new THREE.Float32BufferAttribute(particlePositions, 3));
+      const particles = new THREE.Points(
+        particleGeometry,
+        new THREE.PointsMaterial({
+          color: 0xbbeeff,
+          size: 0.045,
+          transparent: true,
+          opacity: 0.38,
+          depthWrite: false
+        })
+      );
+      scene.add(particles);
+
+      // Original, gentle piano-like sequence; no external audio file is required.
+      const musicButton = document.getElementById("musicToggle");
+      let audioContext = null;
+      let musicTimer = null;
+      let musicPlaying = false;
+      let nextNoteTime = 0;
+      let stepIndex = 0;
+      const melody = [587.33, 440.00, 369.99, 440.00, 493.88, 369.99, 329.63, 369.99,
+                      587.33, 493.88, 440.00, 369.99, 329.63, 369.99, 440.00, 493.88];
+      const harmony = [146.83, 185.00, 220.00, 164.81];
+      function pianoTone(frequency, start, duration, volume) {
+        if (!audioContext) return;
+        const master = audioContext.createGain();
+        master.gain.setValueAtTime(0.0001, start);
+        master.gain.linearRampToValueAtTime(volume, start + 0.018);
+        master.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+        master.connect(audioContext.destination);
+
+        const fundamental = audioContext.createOscillator();
+        fundamental.type = "triangle";
+        fundamental.frequency.setValueAtTime(frequency, start);
+        const fundamentalGain = audioContext.createGain();
+        fundamentalGain.gain.value = 0.72;
+        fundamental.connect(fundamentalGain);
+        fundamentalGain.connect(master);
+        fundamental.start(start);
+        fundamental.stop(start + duration + 0.03);
+
+        const overtone = audioContext.createOscillator();
+        overtone.type = "sine";
+        overtone.frequency.setValueAtTime(frequency * 2.01, start);
+        const overtoneGain = audioContext.createGain();
+        overtoneGain.gain.value = 0.18;
+        overtone.connect(overtoneGain);
+        overtoneGain.connect(master);
+        overtone.start(start);
+        overtone.stop(start + duration + 0.03);
+      }
+      function scheduleMusic() {
+        if (!audioContext || !musicPlaying) return;
+        const interval = 60 / 66 / 2;
+        while (nextNoteTime < audioContext.currentTime + 0.42) {
+          const note = melody[stepIndex % melody.length];
+          pianoTone(note, nextNoteTime, 1.15, 0.12);
+          if (stepIndex % 4 === 0) {
+            pianoTone(harmony[Math.floor(stepIndex / 4) % harmony.length], nextNoteTime, 2.2, 0.075);
+          }
+          if (stepIndex % 4 === 2) {
+            pianoTone(harmony[(Math.floor(stepIndex / 4) + 2) % harmony.length] * 1.5, nextNoteTime, 1.7, 0.045);
+          }
+          nextNoteTime += interval;
+          stepIndex++;
+        }
+      }
+      async function startMusic() {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) {
+          musicButton.textContent = "このブラウザでは音楽を再生できません";
+          return;
+        }
+        if (!audioContext) audioContext = new AudioContextClass();
+        await audioContext.resume();
+        musicPlaying = true;
+        nextNoteTime = audioContext.currentTime + 0.12;
+        scheduleMusic();
+        musicTimer = window.setInterval(scheduleMusic, 140);
+        musicButton.textContent = "♫ ピアノを一時停止";
+      }
+      function stopMusic() {
+        musicPlaying = false;
+        if (musicTimer !== null) window.clearInterval(musicTimer);
+        musicTimer = null;
+        musicButton.textContent = "♫ 音楽を再生（ピアノソロ）";
+      }
+      musicButton.addEventListener("click", async () => {
+        try {
+          if (musicPlaying) stopMusic();
+          else await startMusic();
+        } catch (error) {
+          showError("音楽を開始できませんでした。ブラウザの音量設定をご確認ください。");
+        }
+      });
+
+      let previousTime = 0;
+      function animate(milliseconds) {
+        requestAnimationFrame(animate);
+        const elapsed = Math.min((milliseconds - previousTime) / 1000 || 0, 0.045);
+        previousTime = milliseconds;
+        const time = milliseconds * 0.001;
+
+        for (const fish of fishGroups) {
+          fish.x += fish.speed * elapsed * fish.direction;
+          if (fish.direction > 0 && fish.x > 25) {
+            fish.x = -25;
+            fish.baseY = rand(1.45, 7.4);
+            fish.baseZ = rand(-16, 14);
+          } else if (fish.direction < 0 && fish.x < -25) {
+            fish.x = 25;
+            fish.baseY = rand(1.45, 7.4);
+            fish.baseZ = rand(-16, 14);
+          }
+          const wave = Math.sin(time * (0.7 + fish.speed * 0.36) + fish.phase);
+          fish.group.position.set(
+            fish.x,
+            fish.baseY + wave * 0.34,
+            fish.baseZ + Math.sin(time * 0.44 + fish.phase) * 0.75
+          );
+          fish.group.rotation.y = fish.directionAngle + Math.sin(time * 0.42 + fish.phase) * 0.075;
+          fish.group.rotation.z = wave * 0.035;
+          fish.tail.rotation.y = Math.sin(time * 4.2 + fish.phase) * 0.31;
+          for (let i = 0; i < fish.pectoralFins.length; i++) {
+            fish.pectoralFins[i].rotation.x = Math.sin(time * 3.1 + fish.phase + i) * 0.13;
+          }
+        }
+
+        for (const blade of grassBlades) {
+          blade.rotation.z = Math.sin(time * 0.82 + blade.userData.phase) * 0.045 + blade.userData.lean * 0.025;
+        }
+        stars.rotation.y = Math.sin(time * 0.025) * 0.012;
+        controls.update();
+        renderer.render(scene, camera);
+      }
+      requestAnimationFrame(animate);
+
+      window.addEventListener("resize", () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
+        renderer.setSize(window.innerWidth, window.innerHeight, false);
+      });
+
+      window.addEventListener("pagehide", () => {
+        stopMusic();
+        controls.dispose();
+        renderer.dispose();
+      }, { once: true });
+    } catch (error) {
+      console.error(error);
+      showError("3D空間を読み込めませんでした。通信環境を確認してページを再読み込みしてください。");
+    }
+  </script>
+</body>
+</html>
