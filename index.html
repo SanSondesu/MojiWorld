@@ -120,14 +120,14 @@
     }
     @media (max-width: 600px) {
       .reef-heading {
-        min-height: 136px;
+        min-height: 112px;
         padding-left: 16px;
         padding-right: 14px;
-        padding-bottom: 24px;
+        padding-bottom: 12px;
       }
       .eyebrow { margin-bottom: 6px; font-size: 9px; }
       h1 { font-size: 21px; letter-spacing: .08em; }
-      .description { font-size: 10px; line-height: 1.6; max-width: 100%; }
+      .description { font-size: 9px; line-height: 1.42; max-width: 100%; }
       .music-button { padding: 9px 13px; font-size: 10px; }
       .status { display: none; }
     }
@@ -193,15 +193,15 @@
       scene.fog = new THREE.Fog(0x0b4a91, 28, 76);
 
       const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 130);
-      camera.position.set(0, 10.5, 26);
+      camera.position.set(0, 27, 72);
 
       const controls = new OrbitControls(camera, renderer.domElement);
-      controls.target.set(0, 3.0, -1.4);
+      controls.target.set(0, 5.0, -8);
       controls.enableDamping = true;
       controls.dampingFactor = 0.055;
       controls.enablePan = false;
-      controls.minDistance = 10;
-      controls.maxDistance = 57;
+      controls.minDistance = 24;
+      controls.maxDistance = 132;
       controls.minPolarAngle = 0.5;
       controls.maxPolarAngle = 1.48;
       controls.rotateSpeed = 0.62;
@@ -212,10 +212,10 @@
       const moonLight = new THREE.DirectionalLight(0xc2eaff, 2.05);
       moonLight.position.set(-9, 22, 13);
       scene.add(moonLight);
-      const softBlue = new THREE.PointLight(0x2a9cff, 1.25, 54);
+      const softBlue = new THREE.PointLight(0x2a9cff, 1.25, 105);
       softBlue.position.set(4, 9, -11);
       scene.add(softBlue);
-      const aquaFill = new THREE.PointLight(0x56d9eb, 0.85, 42);
+      const aquaFill = new THREE.PointLight(0x56d9eb, 0.85, 88);
       aquaFill.position.set(-13, 4, 3);
       scene.add(aquaFill);
 
@@ -224,7 +224,7 @@
       const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
       // The seabed is deliberately simple and slightly uneven, not a perfect plane.
-      const floorGeometry = new THREE.PlaneGeometry(62, 62, 32, 32);
+      const floorGeometry = new THREE.PlaneGeometry(150, 150, 64, 64);
       const floorPositions = floorGeometry.attributes.position;
       for (let i = 0; i < floorPositions.count; i++) {
         const x = floorPositions.getX(i);
@@ -250,8 +250,8 @@
       // Sparse stars above the distant reef create the midnight-sea feeling.
       const starVertices = [];
       const starColors = [];
-      for (let i = 0; i < 230; i++) {
-        starVertices.push(rand(-42, 42), rand(12, 31), rand(-38, 28));
+      for (let i = 0; i < 420; i++) {
+        starVertices.push(rand(-105, 105), rand(22, 54), rand(-92, 68));
         const c = pick([0xc8eaff, 0xffffff, 0x8acaff, 0xb0dfff]);
         starColors.push(((c >> 16) & 255) / 255, ((c >> 8) & 255) / 255, (c & 255) / 255);
       }
@@ -277,9 +277,9 @@
       const rockMaterials = [0x627f9f, 0x7189a8, 0x496f91, 0x8295a7].map((color) =>
         new THREE.MeshStandardMaterial({ color, flatShading: true, roughness: 1 })
       );
-      for (let i = 0; i < 21; i++) {
+      for (let i = 0; i < 72; i++) {
         const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(rand(0.38, 0.92), 0), pick(rockMaterials));
-        rock.position.set(rand(-23, 23), -0.48 + rand(-0.04, 0.14), rand(-20, 18));
+        rock.position.set(rand(-56, 56), -0.48 + rand(-0.04, 0.14), rand(-48, 44));
         rock.scale.set(rand(0.9, 1.5), rand(0.42, 0.85), rand(0.85, 1.35));
         rock.rotation.set(rand(-0.25, 0.25), rand(0, Math.PI), rand(-0.24, 0.24));
         reefGroup.add(rock);
@@ -296,11 +296,11 @@
           emissiveIntensity: i % 3 === 0 ? 0.16 : 0.09
         })
       );
-      for (let i = 0; i < 48; i++) {
+      for (let i = 0; i < 150; i++) {
         const cluster = new THREE.Group();
         const colorMaterial = pick(coralMaterials);
-        const x = rand(-22, 22);
-        const z = rand(-19, 17);
+        const x = rand(-54, 54);
+        const z = rand(-46, 42);
         const mound = new THREE.Mesh(new THREE.IcosahedronGeometry(rand(0.38, 0.72), 0), colorMaterial);
         mound.scale.set(rand(1.0, 1.75), rand(0.36, 0.72), rand(0.8, 1.4));
         mound.position.y = -0.53;
@@ -331,7 +331,7 @@
         mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
         parent.add(mesh);
       }
-      for (let i = 0; i < 27; i++) {
+      for (let i = 0; i < 80; i++) {
         const branchGroup = new THREE.Group();
         const material = new THREE.MeshStandardMaterial({
           color: pick(branchColors),
@@ -350,7 +350,7 @@
           tip.position.set(end[0], end[1], end[2]);
           branchGroup.add(tip);
         }
-        branchGroup.position.set(rand(-22, 22), 0, rand(-19, 17));
+        branchGroup.position.set(rand(-54, 54), 0, rand(-46, 42));
         branchGroup.rotation.y = rand(0, Math.PI * 2);
         reefGroup.add(branchGroup);
       }
@@ -390,31 +390,23 @@
         blade.userData.lean = lean;
         return blade;
       }
-      for (let i = 0; i < 58; i++) {
+      for (let i = 0; i < 190; i++) {
         const tuft = new THREE.Group();
-        const count = Math.random() < 0.42 ? 1 : (Math.random() < 0.7 ? 2 : 3);
+        const count = Math.floor(rand(3, 7));
         for (let b = 0; b < count; b++) {
-          const h = rand(0.55, 3.85);
-          const blade = makeBlade(h, rand(0.12, 0.38), pick(grassPalette), rand(0, Math.PI * 2), rand(-0.48, 0.48));
+          const h = rand(0.8, 3.6);
+          const blade = makeBlade(h, rand(0.34, 0.82), pick(grassPalette), rand(0, Math.PI * 2), rand(-0.48, 0.48));
           blade.position.x = rand(-0.16, 0.16);
           blade.position.z = rand(-0.09, 0.09);
           tuft.add(blade);
           grassBlades.push(blade);
         }
-        tuft.position.set(rand(-23, 23), -0.8, rand(-19, 18));
+        tuft.position.set(rand(-56, 56), -0.8, rand(-48, 44));
         tuft.rotation.y = rand(0, Math.PI);
         reefGroup.add(tuft);
       }
 
-      // A few short dark stems and tiny coral shoots preserve the slightly rough original floor.
-      const stemMaterial = new THREE.MeshStandardMaterial({ color: 0x1f514b, flatShading: true, roughness: 1 });
-      for (let i = 0; i < 95; i++) {
-        const height = rand(0.12, 0.74);
-        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.035, height, 4), stemMaterial);
-        stem.position.set(rand(-24, 24), -0.8 + height * 0.5, rand(-19, 18));
-        stem.rotation.z = rand(-0.15, 0.15);
-        reefGroup.add(stem);
-      }
+      // Broad ribbon leaves now form the sea grass; thin line-like stems are omitted.
 
       // 34 individually varied fish. Their simple, faceted bodies are intentionally not over-smoothed.
       const fishPalette = [
@@ -430,106 +422,33 @@
         return new THREE.Mesh(new THREE.ShapeGeometry(shape), material);
       }
       function createFish(index) {
-        const group = new THREE.Group();
+        // Each fish is one simple ellipsoid, matching the original minimal design.
         const color = pick(fishPalette);
-        const bodyMaterial = new THREE.MeshStandardMaterial({ color, flatShading: true, roughness: 0.56, metalness: 0.02 });
-        const finMaterial = new THREE.MeshStandardMaterial({
-          color: new THREE.Color(color).multiplyScalar(rand(0.78, 1.22)),
-          flatShading: true,
-          roughness: 0.62,
-          side: THREE.DoubleSide
+        const material = new THREE.MeshStandardMaterial({
+          color, flatShading: true, roughness: 0.58, metalness: 0.015,
+          emissive: color, emissiveIntensity: 0.035
         });
-        const paleMaterial = new THREE.MeshStandardMaterial({ color: 0xffe9f4, flatShading: true, side: THREE.DoubleSide });
-        const body = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), bodyMaterial);
-        const bodyScale = index % 7 === 0 ? rand(1.18, 1.48) : rand(0.72, 1.16);
-        body.scale.set(1.22, rand(0.68, 0.88), rand(0.57, 0.72));
-        group.add(body);
-
-        const tail = makeTriangle([[0, 0], [-0.78, -0.62], [-0.58, 0], [-0.78, 0.62]], finMaterial);
-        tail.rotation.y = Math.PI / 2;
-        tail.position.x = -1.12;
-        group.add(tail);
-
-        const dorsal = makeTriangle([[-0.48, 0.55], [-0.1, 1.04], [0.36, 0.55]], finMaterial);
-        dorsal.position.z = -0.015;
-        group.add(dorsal);
-        const lower = makeTriangle([[-0.38, -0.52], [0.12, -0.88], [0.3, -0.5]], finMaterial);
-        lower.position.z = 0.02;
-        group.add(lower);
-
-        const pectoralFins = [];
-        for (const side of [-1, 1]) {
-          const pectoral = makeTriangle([[0.22, 0.22], [-0.34, -0.42], [0.06, -0.28]], finMaterial);
-          pectoral.position.set(0.02, -0.06, side * 0.47);
-          pectoral.rotation.y = side * 0.18;
-          group.add(pectoral);
-          pectoralFins.push(pectoral);
-
-          const eyeWhite = new THREE.Mesh(
-            new THREE.SphereGeometry(0.155, 8, 6),
-            new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 })
-          );
-          eyeWhite.position.set(0.58, 0.14, side * 0.49);
-          group.add(eyeWhite);
-          const pupil = new THREE.Mesh(
-            new THREE.SphereGeometry(0.074, 8, 6),
-            new THREE.MeshStandardMaterial({ color: 0x101b2b, roughness: 0.28 })
-          );
-          pupil.position.set(0.63, 0.14, side * 0.615);
-          group.add(pupil);
-        }
-
-        // Some fish have simple pale bars or colored patches, never perfectly uniform.
-        const patternType = index % 4;
-        if (patternType === 0 || patternType === 2) {
-          const stripeCount = patternType === 0 ? 2 : 3;
-          for (const side of [-1, 1]) {
-            for (let s = 0; s < stripeCount; s++) {
-              const stripe = new THREE.Mesh(
-                new THREE.BoxGeometry(0.085, rand(0.66, 0.88), 0.028),
-                paleMaterial
-              );
-              stripe.position.set(-0.3 + s * 0.27, 0, side * 0.635);
-              stripe.rotation.z = rand(-0.08, 0.08);
-              group.add(stripe);
-            }
-          }
-        } else if (patternType === 1) {
-          const patch = new THREE.Mesh(
-            new THREE.SphereGeometry(0.31, 7, 5),
-            new THREE.MeshStandardMaterial({ color: pick([0xf7ec65, 0x51f0d2, 0xffc4e8]), flatShading: true })
-          );
-          patch.scale.set(0.9, 0.72, 0.16);
-          patch.position.set(-0.34, 0.07, 0.635);
-          group.add(patch);
-        }
-
-        group.scale.setScalar(bodyScale);
+        const bodyScale = index % 7 === 0 ? rand(1.12, 1.34) : rand(0.78, 1.08);
+        const body = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), material);
+        body.scale.set(1.22 * bodyScale, 0.76 * bodyScale, 0.62 * bodyScale);
         const direction = Math.random() < 0.5 ? -1 : 1;
-        group.rotation.y = direction < 0 ? Math.PI : 0;
+        body.rotation.y = direction < 0 ? Math.PI : 0;
         const fish = {
-          group,
-          tail,
-          pectoralFins,
-          direction,
-          speed: rand(0.42, 1.12),
-          phase: rand(0, Math.PI * 2),
-          baseY: rand(1.55, 7.6),
-          baseZ: rand(-16, 14),
-          x: rand(-22, 22),
-          baseScale: bodyScale,
-          directionAngle: direction < 0 ? Math.PI : 0
+          group: body, direction, speed: rand(0.72, 1.48),
+          phase: rand(0, Math.PI * 2), baseY: rand(3.0, 13.5),
+          baseZ: rand(-44, 42), x: rand(-56, 56),
+          baseScale: bodyScale, directionAngle: direction < 0 ? Math.PI : 0
         };
-        group.position.set(fish.x, fish.baseY, fish.baseZ);
+        body.position.set(fish.x, fish.baseY, fish.baseZ);
         fishGroups.push(fish);
-        scene.add(group);
+        scene.add(body);
       }
       for (let i = 0; i < 34; i++) createFish(i);
 
       // Small suspended particles are kept subtle; they should not obscure the fish.
       const particlePositions = [];
-      for (let i = 0; i < 135; i++) {
-        particlePositions.push(rand(-24, 24), rand(0.2, 11), rand(-19, 18));
+      for (let i = 0; i < 320; i++) {
+        particlePositions.push(rand(-58, 58), rand(0.2, 18), rand(-48, 44));
       }
       const particleGeometry = new THREE.BufferGeometry();
       particleGeometry.setAttribute("position", new THREE.Float32BufferAttribute(particlePositions, 3));
@@ -637,14 +556,14 @@
 
         for (const fish of fishGroups) {
           fish.x += fish.speed * elapsed * fish.direction;
-          if (fish.direction > 0 && fish.x > 25) {
-            fish.x = -25;
-            fish.baseY = rand(1.45, 7.4);
-            fish.baseZ = rand(-16, 14);
-          } else if (fish.direction < 0 && fish.x < -25) {
-            fish.x = 25;
-            fish.baseY = rand(1.45, 7.4);
-            fish.baseZ = rand(-16, 14);
+          if (fish.direction > 0 && fish.x > 60) {
+            fish.x = -60;
+            fish.baseY = rand(3.0, 13.5);
+            fish.baseZ = rand(-44, 42);
+          } else if (fish.direction < 0 && fish.x < -60) {
+            fish.x = 60;
+            fish.baseY = rand(3.0, 13.5);
+            fish.baseZ = rand(-44, 42);
           }
           const wave = Math.sin(time * (0.7 + fish.speed * 0.36) + fish.phase);
           fish.group.position.set(
@@ -654,10 +573,7 @@
           );
           fish.group.rotation.y = fish.directionAngle + Math.sin(time * 0.42 + fish.phase) * 0.075;
           fish.group.rotation.z = wave * 0.035;
-          fish.tail.rotation.y = Math.sin(time * 4.2 + fish.phase) * 0.31;
-          for (let i = 0; i < fish.pectoralFins.length; i++) {
-            fish.pectoralFins[i].rotation.x = Math.sin(time * 3.1 + fish.phase + i) * 0.13;
-          }
+          fish.group.rotation.x = Math.sin(time * 0.7 + fish.phase) * 0.025;
         }
 
         for (const blade of grassBlades) {
