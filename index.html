@@ -146,14 +146,14 @@
   </script>
 </head>
 <body>
-  <canvas id="world" aria-label="34匹の熱帯魚が泳ぐ夜の発光珊瑚礁"></canvas>
+  <canvas id="world" aria-label="楕円球の熱帯魚が泳ぐ夜の発光珊瑚礁"></canvas>
 
   <header class="reef-heading">
     <p class="eyebrow">SEA TURTLE IN WARM SEA</p>
     <h1>夜０時の発光珊瑚礁</h1>
     <p class="description">
       満天の星々と明るい月光が差し込む夜の海。<br>
-      リアルな姿をした34匹の熱帯魚が、極限まで高密度化された光るサンゴの森を泳ぎ回ります。<br>
+      単純な楕円球で表現した34匹の熱帯魚が、光るサンゴと幅広い海草の森を泳ぎ回ります。<br>
       ドラッグで視点移動 / スクロールでズーム
     </p>
   </header>
@@ -190,9 +190,9 @@
 
       const scene = new THREE.Scene();
       scene.background = new THREE.Color(0x063b83);
-      scene.fog = new THREE.Fog(0x0b4a91, 28, 76);
+      scene.fog = new THREE.Fog(0x0b4a91, 78, 215);
 
-      const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 130);
+      const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 260);
       camera.position.set(0, 27, 72);
 
       const controls = new OrbitControls(camera, renderer.domElement);
@@ -390,9 +390,9 @@
         blade.userData.lean = lean;
         return blade;
       }
-      for (let i = 0; i < 190; i++) {
+      for (let i = 0; i < 135; i++) {
         const tuft = new THREE.Group();
-        const count = Math.floor(rand(3, 7));
+        const count = Math.floor(rand(2, 5));
         for (let b = 0; b < count; b++) {
           const h = rand(0.8, 3.6);
           const blade = makeBlade(h, rand(0.34, 0.82), pick(grassPalette), rand(0, Math.PI * 2), rand(-0.48, 0.48));
