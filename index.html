@@ -424,12 +424,15 @@
       function createFish(index) {
         // Each fish is one simple ellipsoid, matching the original minimal design.
         const color = pick(fishPalette);
+        // Preserve the original streamlined oval fish body, but remove visible polygon facets.
         const material = new THREE.MeshStandardMaterial({
-          color, flatShading: true, roughness: 0.58, metalness: 0.015,
-          emissive: color, emissiveIntensity: 0.035
+          color, flatShading: false, roughness: 0.72, metalness: 0.0,
+          emissive: color, emissiveIntensity: 0.018
         });
         const bodyScale = index % 7 === 0 ? rand(1.12, 1.34) : rand(0.78, 1.08);
-        const body = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), material);
+        const bodyGeometry = new THREE.SphereGeometry(1, 48, 32);
+        bodyGeometry.computeVertexNormals();
+        const body = new THREE.Mesh(bodyGeometry, material);
         body.scale.set(1.22 * bodyScale, 0.76 * bodyScale, 0.62 * bodyScale);
         const direction = Math.random() < 0.5 ? -1 : 1;
         body.rotation.y = direction < 0 ? Math.PI : 0;
